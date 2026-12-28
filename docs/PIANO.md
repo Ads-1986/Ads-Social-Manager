@@ -6,16 +6,18 @@ Aggiornato al 28-12-2026. Uso previsto: solo interno. Dimensione: 15 clienti, qu
 
 Il progetto è fattibile. Il codice non è la parte difficile: lo sono le autorizzazioni delle piattaforme, soprattutto TikTok e Pagine LinkedIn.
 
-Scelta consigliata: **un'app nostra per calendario, approvazioni e integrazione con Claude, che all'inizio pubblica tramite un servizio con autorizzazioni già ottenute**. I collegamenti diretti alle piattaforme si aggiungono uno alla volta, dove convengono.
+Obiettivo guida: **ridurre al minimo i costi ricorrenti**. Niente abbonamenti a Vista Social, Loomly o servizi di pubblicazione a canone per profilo.
+
+Scelta: **app nostra con collegamenti diretti alle API ufficiali, quasi tutte gratuite**. Dove l'autorizzazione manca ancora o non è ottenibile, l'app usa la **pubblicazione assistita**: all'ora prevista avvisa la persona incaricata, con testo e media pronti, e registra l'avvenuta pubblicazione.
 
 | Strada | Pro | Contro | Costo indicativo al mese |
 |---|---|---|---|
 | A. Vista Social con il suo connettore Claude | Pronta subito; il connettore crea e programma post | Nessun controllo sul prodotto; limiti di profili e utenti | Il piano da $449 copre 70 profili: per 80 serve un'aggiunta da quotare, più $29 per ogni profilo X |
 | B. Postiz (open source) sul nostro server | Molte piattaforme, API e MCP inclusi | Approvazioni deboli; servono comunque le nostre app autorizzate; licenza AGPL | circa $20–40 di hosting (stima) |
-| **C. App nostra + servizio di pubblicazione** | Flusso su misura, nessuna attesa per le review, fornitore sostituibile | Va sviluppata e mantenuta | circa $280 all'inizio, in calo con i collegamenti diretti; più X (sezione 5) |
-| D. App nostra, tutto diretto | Nessun intermediario | TikTok probabilmente rifiutato; mesi di attesa per LinkedIn | circa $20–40, più X (stima) |
+| C. App nostra + servizio di pubblicazione | Nessuna attesa per le review | Canone per profilo | circa $280 con 80 profili, più X. **Scartata per costo** |
+| **D. App nostra, collegamenti diretti + pubblicazione assistita** | Nessun canone per profilo, nessun intermediario | Finché mancano le autorizzazioni una parte si pubblica a mano; TikTok probabilmente sempre | **circa $10–25** (stima), X facoltativo |
 
-Se l'unico obiettivo fosse automatizzare il caricamento dei piani con Claude, la strada A basterebbe già. La C ha senso per avere flusso, dati e approvazioni sotto controllo. Per Loomly non risultano né API pubblica né MCP ufficiale.
+La D è la scelta. Il costo che resta è il tempo: seguire le autorizzazioni, pubblicare a mano ciò che non è ancora automatico e mantenere l'app quando le API cambiano.
 
 ## 2. Accesso alle piattaforme
 
@@ -24,13 +26,13 @@ Se l'unico obiettivo fosse automatizzare il caricamento dei piani con Claude, la
 | Piattaforma | Formati via API | Accesso diretto per uso interno | Strategia |
 |---|---|---|---|
 | Telegram (canali) | Testo, foto, video, album | **Sì, subito.** Bot amministratore del canale; file fino a 50 MB | Diretto dalla Fase 1 |
-| Facebook (Pagine) | Post, foto, video, Reel, Storie | **Sì per le Pagine nostre.** Per quelle dei clienti prevedere App Review e verifica aziendale | Servizio, poi diretto |
-| Instagram (Business/Creator) | Post, caroselli, Reel, Storie. Niente sticker | Come Facebook | Servizio, poi diretto |
+| Facebook (Pagine) | Post, foto, video, Reel, Storie | **Sì per le Pagine nostre.** Per quelle dei clienti prevedere App Review e verifica aziendale | Diretto; assistita fino all'approvazione |
+| Instagram (Business/Creator) | Post, caroselli, Reel, Storie. Niente sticker | Come Facebook | Diretto; assistita fino all'approvazione |
 | YouTube | Video, Shorts | **Probabile sì.** Il blocco "solo privato" risulta rimosso a novembre 2026, ma la documentazione è contraddittoria | Test reale, poi diretto |
-| X | Testo, immagini, video | **Sì, a consumo:** $0,015 a post, $0,20 se contiene un link; i media potrebbero contare a parte | Servizio o diretto |
-| LinkedIn (profili) | Testo, immagini, video, documento PDF | **Sì**, prodotto self-service | Servizio, poi diretto |
-| LinkedIn (Pagine) | Come sopra | **Solo dopo approvazione**, riservata a organizzazioni registrate | Servizio; richiesta in parallelo |
-| TikTok | Video, foto/carosello | **Quasi certamente no.** Le linee guida non accettano strumenti interni; senza audit i post restano privati | Servizio; ripiego: bozza da completare nell'app TikTok |
+| X | Testo, immagini, video | **Sì, a consumo:** $0,015 a post, $0,20 se contiene un link; i media potrebbero contare a parte | Assistita (gratis) o diretto a consumo, scelta per profilo |
+| LinkedIn (profili) | Testo, immagini, video, documento PDF | **Sì**, prodotto self-service | Diretto |
+| LinkedIn (Pagine) | Come sopra | **Solo dopo approvazione**, riservata a organizzazioni registrate | Assistita fino all'approvazione |
+| TikTok | Video, foto/carosello | **Quasi certamente no.** Le linee guida non accettano strumenti interni; senza audit i post restano privati | Assistita; da valutare la bozza inviata all'app TikTok |
 | Threads | Testo, immagini, video, caroselli | Sì per i tester dell'app; altrimenti review | Fase 3 |
 | Pinterest, Google Business | Pin; post della scheda | Serve approvazione | Fase 3, se richiesti |
 
@@ -96,7 +98,7 @@ Claude (MCP) ──────┘            │
                                 └──────────> Archivio media (compatibile S3)
 Worker sempre attivo <── coda in PostgreSQL
    ├─> adattatore Telegram (diretto)
-   ├─> adattatore servizio di pubblicazione
+   ├─> pubblicazione assistita (avviso + testo e media pronti)
    └─> adattatori diretti Meta, YouTube, LinkedIn, X (progressivi)
 ```
 
@@ -108,24 +110,19 @@ Requisiti di sicurezza e affidabilità: token cifrati nel database, accesso solo
 
 | Voce | $/mese | Note |
 |---|---|---|
-| Railway Pro | 20 | Include $20 di consumo; l'eccedenza si paga |
-| Servizio di pubblicazione | circa 258 | Zernio con 80 account: 2 gratis, 8 a $6, 70 a $3. Listino riportato da terzi |
-| X | circa 1,50 / 20 | 100 post senza link / con link, media esclusi |
+| Railway | circa 10–25 | Stima. Hobby parte da $5 (con $5 di consumo inclusi), Pro da $20 (con $20 inclusi). Si parte da Hobby |
+| Archivio media | circa 1,50 ogni 100 GB | $0,015 per GB; i media si eliminano dopo un periodo scelto |
 | Meta, LinkedIn, YouTube, Telegram | 0 | Nessun canone risultante |
-
-Totale con 80 account: circa $280 al mese più X. Ogni account passato al collegamento diretto fa risparmiare circa $3 al mese. Se metà dei profili fosse Facebook e Instagram, spostarli su Meta porterebbe il totale a circa $160.
-
-La revisione Meta è quindi la richiesta più importante: i profili sono quasi tutti di clienti e la sola autorizzazione per uso proprio non basta.
-
-I profili si collegano a scaglioni: si parte con 2 account gratuiti per le prove, poi un cliente pilota, poi gli altri.
+| X | 0 con assistita | Diretto: $0,015 a post, $0,20 con link |
+| Claude | 0 aggiuntivi | Si usa l'abbonamento esistente |
 
 ## 6. Fasi
 
 | Fase | Contenuto | Si chiude quando |
 |---|---|---|
-| 0. Verifiche | Prova del servizio: TikTok pubblico, Pagina LinkedIn, storia Instagram, carosello. Avvio richieste Meta e LinkedIn | I quattro post di prova sono visibili da un account esterno |
-| 1. Prima versione | Calendario, composer, approvazioni, media, coda, Telegram, servizio, MCP, deploy | Un piano reale di un brand passa da Claude all'approvazione alla pubblicazione |
-| 2. Uso quotidiano | Importazione, anteprime, commenti, metriche, primi collegamenti diretti | Un mese completo gestito senza Vista Social o Loomly |
+| 0. Verifiche | Avvio richieste Meta, LinkedIn e Google. Prova diretta su profili nostri: post Facebook, carosello e storia Instagram, video YouTube | I post di prova sono visibili da un account esterno |
+| 1. Prima versione | Calendario, composer, approvazioni, media, coda, Telegram, pubblicazione assistita, MCP, deploy | Un piano reale di un brand passa da Claude all'approvazione alla pubblicazione |
+| 2. Collegamenti diretti | Facebook, Instagram, YouTube, LinkedIn; importazione, anteprime, commenti, metriche | Un mese completo gestito senza Vista Social o Loomly |
 | 3. Estensioni | Report, approvazione clienti, inbox, altre piattaforme | Da decidere in base all'uso reale |
 
 La Fase 1 può iniziare subito in locale, con un pubblicatore simulato. Le verifiche della Fase 0 servono prima di pubblicare davvero.
@@ -134,15 +131,15 @@ La Fase 1 può iniziare subito in locale, con un pubblicatore simulato. Le verif
 
 | Rischio | Contromisura |
 |---|---|
-| Il servizio di pubblicazione cambia prezzi o chiude | Dati e coda restano nostri; adattatore sostituibile |
-| TikTok non funziona nemmeno tramite il servizio | Bozza inviata all'app TikTok e completata a mano |
-| LinkedIn rifiuta la richiesta | Le Pagine restano sul servizio |
+| Meta rifiuta o ritarda la revisione | Pubblicazione assistita, senza costi; nuova richiesta con le correzioni |
+| TikTok non autorizza uno strumento interno | Pubblicazione assistita |
+| LinkedIn rifiuta la richiesta | Le Pagine restano sulla pubblicazione assistita |
 | Le API cambiano | Manutenzione continua: è il vero costo di un'app propria |
 | Post errato su un profilo cliente | Approvazione obbligatoria e registro delle azioni |
 
 ## 8. Affidabilità delle informazioni
 
-Le pagine ufficiali di Meta, Google, TikTok e dei fornitori non erano raggiungibili dall'ambiente di lavoro. I dati vengono da estratti di ricerca, salvo quelli su Postiz, letti nel suo repository. **Prezzi e regole vanno riconfermati prima di pagare o firmare qualcosa.** Punti da provare per primi: TikTok e Telegram tramite il servizio, upload pubblico su YouTube, Pagine dei clienti su Meta.
+Le pagine ufficiali di Meta, Google, TikTok e dei fornitori non erano raggiungibili dall'ambiente di lavoro. I dati vengono da estratti di ricerca, salvo quelli su Postiz, letti nel suo repository. **Prezzi e regole vanno riconfermati prima di pagare o firmare qualcosa.** Punti da provare per primi: upload pubblico su YouTube, Pagine dei clienti su Meta.
 
 Fonti principali:
 

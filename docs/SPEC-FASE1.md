@@ -4,14 +4,14 @@ Dimensione di riferimento: 15 brand, 80 profili, 15 piani al mese (circa 500–1
 
 ## Stack
 - Node 22, TypeScript strict, Next.js (App Router), Tailwind, PostgreSQL, Drizzle con migrazioni versionate, Zod, Vitest, Playwright.
-- Un solo repository e una sola immagine Docker, due processi: `npm run start` (web) e `npm run worker`.
+- Un solo repository e una sola immagine Docker, due processi: `npm run start` (web) e `npm run worker`. Per contenere i costi, `npm run start:all` li avvia nello stesso contenitore con spegnimento ordinato di entrambi; è la modalità predefinita del deploy. Contenere l'uso di memoria e riportare quella misurata a riposo.
 - Logica in `src/core` (senza dipendenze da Next), usata identica da UI, MCP e worker. Nessuna regola di business nei route handler o nei tool MCP.
 - Media: interfaccia `Storage` con implementazione locale (sviluppo) e S3 compatibile (produzione).
 
 ## Modello dati
 - `users`, sessioni; ruolo globale `admin` | `member`. `brand_members(user, brand, role: editor | approver)`. Un `member` vede solo i propri brand.
 - `brands`: nome, slug, fuso (predefinito Europe/Rome), colore, archiviato.
-- `social_accounts`: brand, piattaforma, nome, id esterno, `provider` (`simulated` | `telegram` | `zernio`), credenziali cifrate, stato, scadenza.
+- `social_accounts`: brand, piattaforma, nome, id esterno, `provider` (`simulated` | `telegram` | `assisted`), credenziali cifrate, stato, scadenza.
 - `media`: brand, nome originale, chiave storage, tipo MIME rilevato dal contenuto, dimensioni, durata, byte, sha256.
 - `plans`: brand, titolo, periodo, `external_ref` unico per brand.
 - `posts`: brand, plan, titolo, testo comune, formato (`post` | `carousel` | `video` | `reel` | `story`), `scheduled_at` (UTC), stato, `external_ref` unico per brand, `version`, creato da, origine (`ui` | `mcp`).
@@ -39,7 +39,10 @@ Regole vincolanti:
 Interfaccia `Publisher`: `capabilities`, `publish(target, idempotencyKey)`, `checkStatus?`.
 - `simulated`: esiti configurabili (ok, errore permanente, temporaneo, timeout ambiguo). È il predefinito: nessun invio reale senza un account reale collegato.
 - `telegram`: Bot API; testo, foto, video, album. Token cifrato, mai nei log.
-- `zernio`: solo scheletro dietro la stessa interfaccia, disattivato, senza endpoint inventati.
+- `assisted` (pubblicazione assistita), predefinito per ogni account reale senza collegamento diretto. All'ora prevista il target passa a `awaiting_manual` e compare in "Da pubblicare", ordinato per scadenza e filtrabile per brand e piattaforma. La scheda è pensata per il telefono: copia testo, scarica o condividi i media nell'ordine giusto, apri la piattaforma, segna come pubblicato con URL facoltativo, oppure salta con motivo. Chi e quando vanno nel registro.
+- Avvisi per `assisted`: conteggio nell'app e messaggio Telegram facoltativo a una chat per brand, tramite lo stesso bot. Nessun servizio a pagamento.
+- Un post con target misti è `published` solo quando anche quelli manuali sono segnati. La regola dei 60 minuti non vale per `assisted`: resta in elenco come in ritardo.
+- Nessun servizio di pubblicazione a pagamento, nemmeno come scheletro.
 
 ## Validazione
 Tabella unica `src/core/platform-rules.ts`: per piattaforma e formato, lunghezza testo, numero e tipo di media, durata, dimensioni, proporzioni. Ogni regola ha un campo fonte e `verified: boolean`. Una regola non verificata produce un avviso, non un errore. Piattaforme: facebook, instagram, threads, youtube, tiktok, x, linkedin, telegram.

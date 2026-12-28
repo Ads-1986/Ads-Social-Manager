@@ -62,6 +62,8 @@ export function createAuth({ env, db }: Pick<Services, "env" | "db">) {
         // Registrazione dinamica: richiesta dai connettori personalizzati. Il consenso resta obbligatorio.
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
+        // Claude web usa un redirect https; i client installati (es. Claude Code) uno su localhost.
+        clientRegistrationDefaultApplicationType: "infer",
       }),
     ],
   });

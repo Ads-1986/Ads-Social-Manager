@@ -20,7 +20,7 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tsx": "^4.23.16",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -31,11 +31,29 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "5.9",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/build.mjs",
+    "start": "bash scripts/start-web.sh",
+    "worker": "node dist/worker.mjs",
+    "start:all": "bash scripts/start-all.sh",
+    "dev:worker": "tsx watch --env-file-if-exists=.env src/worker/main.ts",
+    "cli": "tsx --env-file-if-exists=.env src/cli/admin.ts",
+    "seed": "tsx --env-file-if-exists=.env src/cli/seed.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env src/cli/migrate.ts",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   }
 }

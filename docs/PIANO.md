@@ -1,6 +1,6 @@
 # Ads Social Manager: fattibilità e piano
 
-Aggiornato al 28-12-2026. Uso previsto: solo interno.
+Aggiornato al 28-12-2026. Uso previsto: solo interno. Dimensione: 15 clienti, quasi 80 profili social, un piano per cliente.
 
 ## 1. Conclusione
 
@@ -10,9 +10,9 @@ Scelta consigliata: **un'app nostra per calendario, approvazioni e integrazione 
 
 | Strada | Pro | Contro | Costo indicativo al mese |
 |---|---|---|---|
-| A. Vista Social con il suo connettore Claude | Pronta subito; il connettore crea e programma post | Nessun controllo sul prodotto; limiti di profili e utenti | $99–449, X a parte (+$29 a profilo) |
+| A. Vista Social con il suo connettore Claude | Pronta subito; il connettore crea e programma post | Nessun controllo sul prodotto; limiti di profili e utenti | Il piano da $449 copre 70 profili: per 80 serve un'aggiunta da quotare, più $29 per ogni profilo X |
 | B. Postiz (open source) sul nostro server | Molte piattaforme, API e MCP inclusi | Approvazioni deboli; servono comunque le nostre app autorizzate; licenza AGPL | circa $20–40 di hosting (stima) |
-| **C. App nostra + servizio di pubblicazione** | Flusso su misura, nessuna attesa per le review, fornitore sostituibile | Va sviluppata e mantenuta | circa $70–190, più X (stima, sezione 5) |
+| **C. App nostra + servizio di pubblicazione** | Flusso su misura, nessuna attesa per le review, fornitore sostituibile | Va sviluppata e mantenuta | circa $280 all'inizio, in calo con i collegamenti diretti; più X (sezione 5) |
 | D. App nostra, tutto diretto | Nessun intermediario | TikTok probabilmente rifiutato; mesi di attesa per LinkedIn | circa $20–40, più X (stima) |
 
 Se l'unico obiettivo fosse automatizzare il caricamento dei piani con Claude, la strada A basterebbe già. La C ha senso per avere flusso, dati e approvazioni sotto controllo. Per Loomly non risultano né API pubblica né MCP ufficiale.
@@ -109,11 +109,15 @@ Requisiti di sicurezza e affidabilità: token cifrati nel database, accesso solo
 | Voce | $/mese | Note |
 |---|---|---|
 | Railway Pro | 20 | Include $20 di consumo; l'eccedenza si paga |
-| Servizio di pubblicazione | circa 48 / 108 / 168 | Zernio con 10 / 30 / 50 account, calcolo da listino riportato da terzi |
+| Servizio di pubblicazione | circa 258 | Zernio con 80 account: 2 gratis, 8 a $6, 70 a $3. Listino riportato da terzi |
 | X | circa 1,50 / 20 | 100 post senza link / con link, media esclusi |
 | Meta, LinkedIn, YouTube, Telegram | 0 | Nessun canone risultante |
 
-Totale con 10 account: circa $70 al mese più X. Con 50 account: circa $190 più X. Ogni account passato al collegamento diretto riduce la seconda voce.
+Totale con 80 account: circa $280 al mese più X. Ogni account passato al collegamento diretto fa risparmiare circa $3 al mese. Se metà dei profili fosse Facebook e Instagram, spostarli su Meta porterebbe il totale a circa $160.
+
+La revisione Meta è quindi la richiesta più importante: i profili sono quasi tutti di clienti e la sola autorizzazione per uso proprio non basta.
+
+I profili si collegano a scaglioni: si parte con 2 account gratuiti per le prove, poi un cliente pilota, poi gli altri.
 
 ## 6. Fasi
 

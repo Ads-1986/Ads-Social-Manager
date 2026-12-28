@@ -1,14 +1,14 @@
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { and, desc, eq, gt, ilike, inArray, isNull } from "drizzle-orm";
-import { fileTypeFromFile } from "file-type";
+import { fileTypeFromBuffer } from "file-type";
 import { imageSizeFromFile } from "image-size/fromFile";
 import { actorFor, requireBrand, type Ctx, type Source } from "./access";
 import { audit } from "./audit";
@@ -69,6 +69,17 @@ async function probeImage(path: string) {
   }
 }
 
+/** Il tipo si riconosce dall'inizio del file. */
+async function detectType(path: string) {
+  const file = await open(path, "r");
+  try {
+    const { buffer, bytesRead } = await file.read(Buffer.alloc(64 * 1024), 0, 64 * 1024, 0);
+    return await fileTypeFromBuffer(buffer.subarray(0, bytesRead));
+  } finally {
+    await file.close();
+  }
+}
+
 type Body = ReadableStream<Uint8Array> | Readable | Uint8Array;
 
 async function ingest(
@@ -93,7 +104,7 @@ async function ingest(
     await pipeline(source, meter, createWriteStream(path));
     if (bytes === 0) throw invalid("Il file è vuoto.");
 
-    const detected = await fileTypeFromFile(path);
+    const detected = await detectType(path);
     const ext = detected ? ALLOWED[detected.mime] : undefined;
     if (!detected || !ext) throw invalid("Formato non ammesso: usa JPEG, PNG, GIF, WebP, MP4, MOV o WebM.");
     const info = detected.mime.startsWith("video/") ? await probeVideo(path) : await probeImage(path);

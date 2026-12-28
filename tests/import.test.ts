@@ -142,3 +142,21 @@ describe("media", () => {
     await expect(deleteMedia(w.adminCtx, w.storage, media.id)).rejects.toMatchObject({ code: "conflict" });
   });
 });
+
+describe("video", () => {
+  it("riconosce un MP4 vero e ne legge durata e dimensioni con ffprobe", async (context) => {
+    const { execFileSync } = await import("node:child_process");
+    const { mkdtempSync, readFileSync, rmSync } = await import("node:fs");
+    const dir = mkdtempSync(`${(await import("node:os")).tmpdir()}/asm-video-`);
+    try {
+      execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x568:rate=25", "-t", "2", "-pix_fmt", "yuv420p", `${dir}/c.mp4`]);
+    } catch {
+      context.skip();
+    }
+    const brand = await w.makeBrand();
+    const row = await uploadMedia(w.adminCtx, w.storage, brand.id, "clip.mp4", readFileSync(`${dir}/c.mp4`));
+    rmSync(dir, { recursive: true, force: true });
+    expect(row).toMatchObject({ mime: "video/mp4", width: 320, height: 568 });
+    expect(row.durationSec).toBeCloseTo(2, 0);
+  });
+});

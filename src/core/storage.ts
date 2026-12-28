@@ -19,6 +19,8 @@ export interface Storage {
   stream(key: string, range?: ByteRange): Promise<ReadableStream<Uint8Array>>;
   /** URL temporaneo, scaricabile senza sessione. */
   signedUrl(key: string, ttlSeconds: number, filename?: string): Promise<string>;
+  /** Solo per gli URL firmati serviti dall'app stessa. */
+  verify?(key: string, exp: string, sig: string, name: string): boolean;
 }
 
 export class LocalStorage implements Storage {

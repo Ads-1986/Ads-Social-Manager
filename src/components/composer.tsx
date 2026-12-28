@@ -73,10 +73,10 @@ export function Composer({ brands, initial, accounts, library, timezone, locked,
   const errors = issues.filter((i) => i.level === "error").length;
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <form className="min-w-0 space-y-4" onSubmit={(e) => { e.preventDefault(); save(false); }}>
         {locked && <p className="card p-3 text-warn">{locked}</p>}
-        <fieldset disabled={Boolean(locked) || saving} className="space-y-4">
+        <fieldset disabled={Boolean(locked) || saving} className="min-w-0 space-y-4">
           <div className="card grid gap-3 p-3 sm:grid-cols-2">
             <label className="field">
               <span>Brand</span>
@@ -101,16 +101,16 @@ export function Composer({ brands, initial, accounts, library, timezone, locked,
             </label>
           </div>
 
-          <fieldset className="card p-3">
+          <fieldset className="card min-w-0 p-3">
             <legend className="sr-only">Account</legend>
             <h2 className="mb-2">Account</h2>
             {offered.length === 0 && <p className="text-muted">Questo brand non ha account collegati.</p>}
-            <div className="grid gap-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {offered.map((a) => (
                 <label key={a.id} className="flex items-center gap-2 rounded border border-line px-2 py-1.5 has-checked:border-accent has-checked:bg-soft">
                   <input type="checkbox" checked={data.targets.some((t) => t.accountId === a.id)} onChange={(e) => toggle(a.id, e.target.checked)} />
                   <PlatformBadge platform={a.platform} />
-                  <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                  <span className="min-w-0 flex-1 break-words">{a.name}</span>
                   <span className="text-[10px] text-muted">{MODE_LABELS[a.provider]}</span>
                 </label>
               ))}

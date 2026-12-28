@@ -98,7 +98,8 @@ test("piano importato via MCP, approvato nella UI, pubblicato", async ({ page, b
   await newBrand.getByRole("button", { name: "Crea brand" }).click();
   await expect(newBrand.getByText("Brand creato.")).toBeVisible();
   await page.goto("/account");
-  for (const [platform, name, mode] of [["facebook", "Pagina Emporio", "simulated"], ["instagram", "Emporio Insta", "assisted"]] as const) {
+  for (const [platform, name, mode] of [["facebook", "Pagina Emporio", "simulated"], ["instagram", "Emporio Insta", "assisted"],
+    ["linkedin", "Emporio Prova · pagina aziendale con un nome molto lungo", "simulated"]] as const) {
     const details = page.locator("details").filter({ hasText: "Nuovo account per Emporio Prova" });
     if (!(await details.getAttribute("open") !== null)) await details.locator("summary").click();
     await details.getByLabel("Piattaforma").selectOption(platform);

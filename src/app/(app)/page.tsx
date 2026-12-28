@@ -10,6 +10,13 @@ const SEGMENTS: [PostStatus, string][] = [
   ["changes_requested", "bg-warn"], ["draft", "bg-muted"], ["partially_published", "bg-bad"], ["failed", "bg-bad"],
 ];
 
+const PLURALS: Partial<Record<PostStatus, string>> = {
+  draft: "bozze", approved: "approvati", published: "pubblicati", failed: "falliti",
+  partially_published: "pubblicati in parte", cancelled: "annullati",
+};
+const countLabel = (status: PostStatus, n: number) =>
+  `${n} ${(n > 1 && PLURALS[status]) || STATUS_LABELS[status].toLowerCase()}`;
+
 const shift = (month: string, by: number) => {
   const [y, m] = month.split("-").map(Number) as [number, number];
   return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
@@ -22,7 +29,7 @@ function PlanBar({ brand }: { brand: BrandOverview }) {
     return <span className="text-muted">{brand.hasPlan ? "Piano senza post in questo mese" : "Nessun piano"}</span>;
   }
   const parts = SEGMENTS.filter(([s]) => brand.month[s]);
-  const summary = parts.map(([s]) => `${brand.month[s]} ${STATUS_LABELS[s].toLowerCase()}`).join(", ");
+  const summary = parts.map(([s]) => countLabel(s, brand.month[s]!)).join(", ");
   return (
     <div className="min-w-48">
       <div className="flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label={summary}>

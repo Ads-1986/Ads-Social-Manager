@@ -22,7 +22,7 @@ async function scenario() {
 
 describe("regola 2", () => {
   const changes = {
-    testo: async (s: Awaited<ReturnType<typeof scenario>>) => ({ body: "diverso" }),
+    testo: async () => ({ body: "diverso" }),
     titolo: async () => ({ title: "diverso" }),
     media: async (s: Awaited<ReturnType<typeof scenario>>) => ({ mediaIds: [(await w.image(s.brand.id, "due.png", 2)).id] }),
     data: async () => ({ scheduledAt: w.soon(9_000_000) }),
